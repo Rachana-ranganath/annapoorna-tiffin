@@ -1,0 +1,10 @@
+{
+  "name": "annapoorna-tiffin",
+  "version": "1.0.0",
+  "description": "Annapoorna Tiffin Centre daily lunch order portal and kitchen totals dashboard with 10:00 AM cutoff",
+  "scripts": {
+    "test": "node --test tests/order.test.js"
+  },
+  "keywords": ["tiffin", "mysuru", "ci-cd"],
+  "license": "MIT"
+}

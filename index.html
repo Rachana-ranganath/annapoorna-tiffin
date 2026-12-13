@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annapoorna Tiffin Centre — Daily Lunch Orders &amp; Kitchen Counts</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>Annapoorna Tiffin Centre</h1>
+        <p class="subtitle">Mysuru Office Lunch Orders &bull; Strict 10:00 AM IST Cutoff</p>
+      </div>
+      <div class="clock-pill" id="liveClockPill">
+        <span class="dot"></span>
+        <span id="clockDisplay">Loading IST...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" aria-label="Views">
+      <button class="tab-btn active" data-tab="order-tab" id="tabOrderBtn">Place Office Order</button>
+      <button class="tab-btn" data-tab="kitchen-tab" id="tabKitchenBtn">Kitchen Totals Dashboard</button>
+    </nav>
+
+    <!-- ORDER TAB -->
+    <section id="order-tab" class="tab-panel active">
+      <div class="grid-two">
+        <div class="card">
+          <h2>New Daily Lunch Order</h2>
+          <p class="muted">Orders are accepted daily until <strong>10:00 AM IST</strong>. Late orders are automatically blocked.</p>
+
+          <form id="orderForm" novalidate>
+            <div class="form-group">
+              <label for="officeName">Office / Organization Name</label>
+              <input type="text" id="officeName" placeholder="e.g. Hebbal software office" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="vegQty">Veg Lunch Boxes (Kitchen 1)</label>
+                <input type="number" id="vegQty" min="0" step="1" value="0" required />
+              </div>
+              <div class="form-group">
+                <label for="nonVegQty">Non-Veg Lunch Boxes (Kitchen 2)</label>
+                <input type="number" id="nonVegQty" min="0" step="1" value="0" required />
+              </div>
+            </div>
+
+            <div class="demo-clock-box">
+              <div class="demo-clock-header">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="useCustomTime" />
+                  <span>Simulate Order Time (for testing 10:00 AM cutoff)</span>
+                </label>
+              </div>
+              <div id="customTimeControls" class="custom-time-controls hidden">
+                <input type="time" id="customTimeInput" value="09:45" />
+                <button type="button" class="btn-chip" data-preset="09:45">9:45 AM (On-Time)</button>
+                <button type="button" class="btn-chip" data-preset="10:00">10:00 AM (Exact)</button>
+                <button type="button" class="btn-chip btn-chip-danger" data-preset="10:04">10:04 AM (Late)</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Submit Lunch Order</button>
+          </form>
+
+          <div id="orderFeedback" class="feedback hidden" role="alert"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Quick Actions &amp; Summary</h2>
+            <div class="btn-group">
+              <button type="button" id="loadSampleBtn" class="btn-secondary">Load Sample Day</button>
+              <button type="button" id="clearOrdersBtn" class="btn-ghost">Clear</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-veg">
+              <span class="kpi-label">Kitchen 1 (Veg)</span>
+              <strong class="kpi-value" id="summaryVeg">0</strong>
+              <span class="kpi-sub">boxes</span>
+            </div>
+            <div class="kpi-card kpi-nonveg">
+              <span class="kpi-label">Kitchen 2 (Non-Veg)</span>
+              <strong class="kpi-value" id="summaryNonVeg">0</strong>
+              <span class="kpi-sub">boxes</span>
+            </div>
+            <div class="kpi-card kpi-total">
+              <span class="kpi-label">Total Accepted</span>
+              <strong class="kpi-value" id="summaryTotal">0</strong>
+              <span class="kpi-sub" id="summaryOrdersCount">0 offices</span>
+            </div>
+          </div>
+
+          <h3>Recent Order Log</h3>
+          <div id="recentOrdersList" class="order-log"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KITCHEN TAB -->
+    <section id="kitchen-tab" class="tab-panel">
+      <div class="kpi-grid kpi-grid-3">
+        <div class="kpi-card kpi-veg">
+          <span class="kpi-label">Kitchen 1 — Veg Prep Total</span>
+          <strong class="kpi-value" id="kitchenVegTotal">0</strong>
+          <span class="kpi-sub">boxes to cook today</span>
+        </div>
+        <div class="kpi-card kpi-nonveg">
+          <span class="kpi-label">Kitchen 2 — Non-Veg Prep Total</span>
+          <strong class="kpi-value" id="kitchenNonVegTotal">0</strong>
+          <span class="kpi-sub">boxes to cook today</span>
+        </div>
+        <div class="kpi-card kpi-total">
+          <span class="kpi-label">Grand Total (Both Kitchens)</span>
+          <strong class="kpi-value" id="kitchenGrandTotal">0</strong>
+          <span class="kpi-sub" id="kitchenRejectedBadge">0 late orders blocked</span>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <div class="card">
+          <h2>Accepted Orders (Packing List)</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Office</th>
+                <th>Time</th>
+                <th class="num">Veg (K1)</th>
+                <th class="num">Non-Veg (K2)</th>
+                <th class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody id="acceptedTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Blocked Late Orders (After 10:00 AM)</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Office</th>
+                <th>Attempted</th>
+                <th class="num">Requested</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody id="rejectedTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
